@@ -1,0 +1,25 @@
+name: Daily Cron — PriceSnap
+
+on:
+  schedule:
+    # 매일 오전 9시 (KST = UTC+9) = UTC 00:00
+    - cron: '0 0 * * *'
+  workflow_dispatch:  # 수동 실행 허용
+
+jobs:
+  daily-batch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Collect prices (MOLIT API → price_history)
+        run: |
+          curl -f -s \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.APP_URL }}/api/cron/collect-prices" \
+            | jq .
+
+      - name: Check alerts and send emails
+        run: |
+          curl -f -s \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.APP_URL }}/api/cron/check-alerts" \
+            | jq .
